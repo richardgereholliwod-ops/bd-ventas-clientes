@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de clientes - bd_ventas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17212b; background: #f4f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 2rem 1rem; }
+    main { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(1.5rem, 5vw, 2rem); }
+    .panel { overflow: hidden; border: 1px solid #dce4ed; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #17212b0a; }
+    #estado { margin: 0; padding: 1rem; color: #526173; }
+    .tabla-contenedor { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .85rem 1rem; border-bottom: 1px solid #e8edf2; }
+    th { background: #f8fafc; color: #526173; font-size: .85rem; font-weight: 650; }
+    tbody tr:last-child td { border-bottom: 0; }
+    @media (max-width: 560px) {
+      body { padding: 1.25rem .75rem; }
+      th, td { padding: .7rem .65rem; font-size: .9rem; }
+      table { min-width: 650px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lista de clientes - bd_ventas</h1>
+    <section class="panel" aria-live="polite">
+      <p id="estado">Cargando...</p>
+      <div class="tabla-contenedor" id="contenedor-tabla" hidden>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Ciudad</th></tr></thead>
+          <tbody id="filas-clientes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const URL_SUPABASE = "https://ermhjrescuymghpafrgv.supabase.co";
+    const LLAVE_PUBLICABLE = "sb_publishable_6uDOnQL527JaKR1etVtPDA_iLKFbq98";
+    const { createClient } = supabase;
+    const clienteSupabase = createClient(URL_SUPABASE, LLAVE_PUBLICABLE);
+    const estado = document.getElementById("estado");
+    const filas = document.getElementById("filas-clientes");
+    const contenedorTabla = document.getElementById("contenedor-tabla");
+
+    async function cargarClientes() {
+      const { data, error } = await clienteSupabase
+        .from("clientes")
+        .select("id, nombre, correo, telefono, ciudad")
+        .order("nombre", { ascending: true });
+
+      if (error) {
+        estado.textContent = `No se pudieron cargar los clientes: ${error.message}`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        estado.textContent = "No hay clientes registrados.";
+        return;
+      }
+
+      for (const cliente of data) {
+        const fila = document.createElement("tr");
+        for (const valor of [cliente.id, cliente.nombre, cliente.correo, cliente.telefono, cliente.ciudad]) {
+          const celda = document.createElement("td");
+          celda.textContent = valor == null ? "" : String(valor);
+          fila.appendChild(celda);
+        }
+        filas.appendChild(fila);
+      }
+      estado.hidden = true;
+      contenedorTabla.hidden = false;
+    }
+
+    cargarClientes().catch((error) => {
+      estado.textContent = `Ocurrió un error al consultar Supabase: ${error.message}`;
+    });
+  </script>
+</body>
+</html>

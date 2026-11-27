@@ -6,17 +6,26 @@
   <title>Lista de clientes - bd_ventas</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17212b; background: #f4f7fb; }
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #102a43; background: #eaf3fb; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 2rem 1rem; }
     main { max-width: 960px; margin: 0 auto; }
     h1 { margin: 0 0 1.25rem; font-size: clamp(1.5rem, 5vw, 2rem); }
-    .panel { overflow: hidden; border: 1px solid #dce4ed; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #17212b0a; }
-    #estado { margin: 0; padding: 1rem; color: #526173; }
+    .total { margin: -.55rem 0 1rem; color: #365f83; }
+    .panel { overflow: hidden; border: 1px solid #c7dced; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #123a5a12; }
+    .busqueda { padding: 1rem 1rem 0; }
+    .busqueda label { display: block; margin-bottom: .4rem; color: #274c6b; font-size: .9rem; font-weight: 600; }
+    .busqueda input { width: 100%; padding: .7rem .8rem; border: 1px solid #a9c7df; border-radius: 8px; color: #102a43; font: inherit; }
+    .busqueda input:focus { border-color: #2878b8; outline: 3px solid #2878b833; }
+    #estado { margin: 0; padding: 1rem; color: #45647e; }
     .tabla-contenedor { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th, td { padding: .85rem 1rem; border-bottom: 1px solid #e8edf2; }
-    th { background: #f8fafc; color: #526173; font-size: .85rem; font-weight: 650; }
+    th { background: #123d63; color: #fff; font-size: .85rem; font-weight: 650; }
+    th button { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; cursor: pointer; }
+    th button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    tbody tr:nth-child(even) { background: #f2f8fd; }
+    tbody tr:hover { background: #e2f1fc; }
     tbody tr:last-child td { border-bottom: 0; }
     @media (max-width: 560px) {
       body { padding: 1.25rem .75rem; }
@@ -28,11 +37,22 @@
 <body>
   <main>
     <h1>Lista de clientes - bd_ventas</h1>
+    <p class="total" id="total-clientes">Total de clientes: 0</p>
     <section class="panel" aria-live="polite">
+      <div class="busqueda">
+        <label for="busqueda-nombre">Buscar por nombre</label>
+        <input id="busqueda-nombre" type="search" placeholder="Escribe un nombre..." autocomplete="off">
+      </div>
       <p id="estado">Cargando...</p>
       <div class="tabla-contenedor" id="contenedor-tabla" hidden>
         <table>
-          <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Ciudad</th></tr></thead>
+          <thead><tr>
+            <th scope="col" data-columna="id"><button type="button">ID</button></th>
+            <th scope="col" data-columna="nombre" aria-sort="ascending"><button type="button">Nombre ↑</button></th>
+            <th scope="col" data-columna="correo"><button type="button">Correo</button></th>
+            <th scope="col" data-columna="telefono"><button type="button">Teléfono</button></th>
+            <th scope="col" data-columna="ciudad"><button type="button">Ciudad</button></th>
+          </tr></thead>
           <tbody id="filas-clientes"></tbody>
         </table>
       </div>
@@ -46,6 +66,50 @@
     const estado = document.getElementById("estado");
     const filas = document.getElementById("filas-clientes");
     const contenedorTabla = document.getElementById("contenedor-tabla");
+    const entradaBusqueda = document.getElementById("busqueda-nombre");
+    const totalClientes = document.getElementById("total-clientes");
+    let clientes = [];
+    let columnaOrden = "nombre";
+    let sentidoOrden = 1;
+
+    function mostrarClientes() {
+      const termino = entradaBusqueda.value.trim().toLocaleLowerCase("es");
+      const visibles = clientes
+        .filter((cliente) => String(cliente.nombre ?? "").toLocaleLowerCase("es").includes(termino))
+        .sort((a, b) => {
+          const valorA = a[columnaOrden] ?? "";
+          const valorB = b[columnaOrden] ?? "";
+          if (columnaOrden === "id") return (Number(valorA) - Number(valorB)) * sentidoOrden;
+          return String(valorA).localeCompare(String(valorB), "es", { numeric: true, sensitivity: "base" }) * sentidoOrden;
+        });
+
+      filas.replaceChildren();
+      for (const cliente of visibles) {
+        const fila = document.createElement("tr");
+        for (const valor of [cliente.id, cliente.nombre, cliente.correo, cliente.telefono, cliente.ciudad]) {
+          const celda = document.createElement("td");
+          celda.textContent = valor == null ? "" : String(valor);
+          fila.appendChild(celda);
+        }
+        filas.appendChild(fila);
+      }
+    }
+
+    entradaBusqueda.addEventListener("input", mostrarClientes);
+    document.querySelectorAll("th[data-columna]").forEach((encabezado) => {
+      encabezado.querySelector("button").addEventListener("click", () => {
+        const columna = encabezado.dataset.columna;
+        sentidoOrden = columna === columnaOrden ? -sentidoOrden : 1;
+        columnaOrden = columna;
+        document.querySelectorAll("th[data-columna]").forEach((otro) => {
+          const ordenActivo = otro === encabezado;
+          otro.setAttribute("aria-sort", ordenActivo ? (sentidoOrden === 1 ? "ascending" : "descending") : "none");
+          const nombre = otro.dataset.columna === "telefono" ? "Teléfono" : otro.dataset.columna[0].toUpperCase() + otro.dataset.columna.slice(1);
+          otro.querySelector("button").textContent = ordenActivo ? `${nombre} ${sentidoOrden === 1 ? "↑" : "↓"}` : nombre;
+        });
+        mostrarClientes();
+      });
+    });
 
     async function cargarClientes() {
       const { data, error } = await clienteSupabase
@@ -62,15 +126,9 @@
         return;
       }
 
-      for (const cliente of data) {
-        const fila = document.createElement("tr");
-        for (const valor of [cliente.id, cliente.nombre, cliente.correo, cliente.telefono, cliente.ciudad]) {
-          const celda = document.createElement("td");
-          celda.textContent = valor == null ? "" : String(valor);
-          fila.appendChild(celda);
-        }
-        filas.appendChild(fila);
-      }
+      clientes = data;
+      totalClientes.textContent = `Total de clientes: ${clientes.length}`;
+      mostrarClientes();
       estado.hidden = true;
       contenedorTabla.hidden = false;
     }

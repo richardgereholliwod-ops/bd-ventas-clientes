@@ -3,286 +3,307 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lista de clientes - bd_ventas</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="description" content="Atención podológica en El Agustino con Elena Toledo. Horarios, ubicación y contacto por WhatsApp.">
+  <title>Podología Elena Toledo | El Agustino</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #102a43; background: #eaf3fb; }
+    :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #17324a; background: #f4f8fb; font-synthesis: none; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 2rem 1rem; }
-    main { max-width: 960px; margin: 0 auto; }
-    h1 { margin: 0 0 1.25rem; font-size: clamp(1.5rem, 5vw, 2rem); }
-    .total { margin: -.55rem 0 1rem; color: #365f83; }
-    .panel { overflow: hidden; border: 1px solid #c7dced; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #123a5a12; }
-    .busqueda { padding: 1rem 1rem 0; }
-    .busqueda label { display: block; margin-bottom: .4rem; color: #274c6b; font-size: .9rem; font-weight: 600; }
-    .busqueda input { width: 100%; padding: .7rem .8rem; border: 1px solid #a9c7df; border-radius: 8px; color: #102a43; font: inherit; }
-    .busqueda input:focus { border-color: #2878b8; outline: 3px solid #2878b833; }
-    .formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; padding: 1rem; border-bottom: 1px solid #dce9f3; }
-    .formulario h2, .formulario .acciones-formulario, .formulario #mensaje-operacion { grid-column: 1 / -1; }
-    .formulario h2 { margin: 0; font-size: 1.1rem; color: #173f61; }
-    .campo label { display: block; margin-bottom: .35rem; color: #274c6b; font-size: .9rem; font-weight: 600; }
-    .campo input { width: 100%; padding: .65rem .75rem; border: 1px solid #a9c7df; border-radius: 8px; color: #102a43; font: inherit; }
-    .acciones-formulario { display: flex; flex-wrap: wrap; gap: .6rem; }
-    .boton { padding: .6rem .85rem; border: 1px solid #23699d; border-radius: 8px; background: #23699d; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-    .boton:hover { background: #174f7b; }
-    .boton-secundario { border-color: #8baec9; background: #fff; color: #174f7b; }
-    .boton-secundario:hover { background: #edf6fc; }
-    .boton-peligro { border-color: #a33d48; background: #a33d48; }
-    .acciones-fila { display: flex; gap: .45rem; white-space: nowrap; }
-    #mensaje-operacion { margin: 0; color: #245f42; }
-    #mensaje-operacion.error { color: #a12b35; }
-    #estado { margin: 0; padding: 1rem; color: #45647e; }
-    .tabla-contenedor { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: .85rem 1rem; border-bottom: 1px solid #e8edf2; }
-    th { background: #123d63; color: #fff; font-size: .85rem; font-weight: 650; }
-    th button { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; cursor: pointer; }
-    th button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-    tbody tr:nth-child(even) { background: #f2f8fd; }
-    tbody tr:hover { background: #e2f1fc; }
-    tbody tr:last-child td { border-bottom: 0; }
-    @media (max-width: 560px) {
-      body { padding: 1.25rem .75rem; }
-      th, td { padding: .7rem .65rem; font-size: .9rem; }
-      table { min-width: 650px; }
-      .formulario { grid-template-columns: 1fr; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    .contenedor { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+    .barra { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid #dce8ef; background: #ffffffed; backdrop-filter: blur(12px); }
+    .navegacion { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+    .marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; font-weight: 800; color: #164569; letter-spacing: -.03em; }
+    .marca-icono { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: #dff2f0; font-size: 1.35rem; }
+    .enlaces { display: flex; align-items: center; gap: 1.2rem; }
+    .enlaces a { text-decoration: none; font-size: .92rem; font-weight: 650; color: #49667a; }
+    .enlaces a:hover { color: #087e83; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .75rem 1.1rem; border-radius: 12px; text-decoration: none; font-weight: 750; transition: transform .18s ease, background .18s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-rojo { background: #c8353d; color: white; box-shadow: 0 9px 20px #c8353d2e; }
+    .btn-rojo:hover { background: #a92731; }
+    .btn-teal { background: #087e83; color: white; }
+    .btn-claro { border: 1px solid #bfd5df; background: white; color: #175477; }
+    .hero { padding: clamp(3rem, 8vw, 6.5rem) 0 4rem; overflow: hidden; background: radial-gradient(ellipse at 82% 8%, #dff4ef 0, #f4f8fb 39%, #f4f8fb 100%); }
+    .hero-grid { display: grid; grid-template-columns: 1fr .95fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+    .etiqueta { display: inline-flex; align-items: center; gap: .55rem; color: #087e83; font-size: .83rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .punto { width: 8px; height: 8px; border-radius: 50%; background: #20a98c; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 660px; margin: .9rem 0 1rem; color: #143b58; font-size: clamp(2.5rem, 5.8vw, 4.6rem); letter-spacing: -.055em; line-height: 1.03; }
+    .hero-copy { max-width: 580px; color: #587487; font-size: 1.12rem; line-height: 1.75; }
+    .acciones-hero { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.6rem 0 2rem; }
+    .resumen { display: flex; flex-wrap: wrap; gap: 1.4rem; color: #527084; font-size: .92rem; }
+    .resumen strong { display: block; color: #164569; font-size: 1rem; }
+    .hero-imagen { position: relative; }
+    .hero-imagen img { width: 100%; aspect-ratio: 4 / 3.6; object-fit: cover; border-radius: 30px; box-shadow: 0 28px 60px #143b5830; }
+    .sello { position: absolute; right: -18px; bottom: 24px; max-width: 220px; padding: 1rem 1.1rem; border: 1px solid #deeee9; border-radius: 18px; background: white; box-shadow: 0 14px 34px #143b581c; }
+    .sello strong { display: block; color: #087e83; }
+    .sello span { color: #607c8e; font-size: .87rem; }
+    .seccion { padding: 5.2rem 0; }
+    .seccion-suave { background: #eaf4f5; }
+    .cabecera-seccion { max-width: 700px; margin: 0 auto 2.5rem; text-align: center; }
+    .cabecera-seccion h2 { margin: .6rem 0 .8rem; color: #143b58; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; }
+    .cabecera-seccion p { color: #5c7789; line-height: 1.75; }
+    .rejilla-beneficios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .tarjeta { padding: 1.5rem; border: 1px solid #dce8ec; border-radius: 20px; background: white; box-shadow: 0 12px 36px #193c5010; }
+    .icono-tarjeta { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 1rem; border-radius: 15px; background: #e5f6f0; font-size: 1.4rem; }
+    .tarjeta h3 { margin-bottom: .55rem; color: #174969; font-size: 1.1rem; }
+    .tarjeta p { margin: 0; color: #637d8d; line-height: 1.7; }
+    .historia { display: grid; grid-template-columns: .95fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 5rem); }
+    .historia-imagen img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 26px; }
+    .historia h2 { margin: .65rem 0 1rem; color: #143b58; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; }
+    .historia p { color: #5d788a; line-height: 1.8; }
+    .nota-historia { padding-left: 1rem; border-left: 3px solid #25a78d; color: #2b5d6a !important; }
+    .llamada { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 2.5rem; border-radius: 28px; background: #163f5c; color: white; }
+    .llamada h2 { margin-bottom: .55rem; font-size: clamp(1.8rem, 4vw, 2.7rem); letter-spacing: -.04em; }
+    .llamada p { max-width: 640px; margin: 0; color: #d4e4eb; line-height: 1.7; }
+    .llamada .btn { flex: 0 0 auto; font-weight: 850; }
+    .contacto-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 1.2rem; }
+    .contacto-datos { padding: 1.7rem; border: 1px solid #dce8ec; border-radius: 22px; background: white; }
+    .contacto-datos h3 { margin-bottom: 1.3rem; color: #164569; font-size: 1.35rem; }
+    .dato { margin: 0 0 1.2rem; }
+    .dato small { display: block; margin-bottom: .2rem; color: #7891a0; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .dato a, .dato span { color: #285b78; font-weight: 650; line-height: 1.6; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .mapa { min-height: 390px; overflow: hidden; border: 1px solid #dce8ec; border-radius: 22px; background: #dce9ed; }
+    .mapa iframe { display: block; width: 100%; height: 100%; min-height: 390px; border: 0; }
+    .pie { padding: 2rem 0; background: #12354d; color: #d8e6eb; font-size: .88rem; }
+    .pie-interior { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .pie a { color: #c5ece1; }
+    .chat-boton { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 10; display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem; border: 0; border-radius: 999px; background: #087e83; color: white; box-shadow: 0 12px 32px #0a59644d; font: inherit; font-weight: 750; cursor: pointer; }
+    .chat-panel { position: fixed; right: 1.2rem; bottom: 5.6rem; z-index: 10; display: flex; flex-direction: column; width: min(370px, calc(100% - 2rem)); max-height: min(520px, calc(100vh - 8rem)); overflow: hidden; border: 1px solid #cfe0e6; border-radius: 20px; background: white; box-shadow: 0 18px 55px #12354d30; }
+    .chat-panel[hidden] { display: none; }
+    .chat-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: #164969; color: white; }
+    .chat-cabecera strong { display: block; }
+    .chat-cabecera small { color: #d0e4ec; }
+    .chat-cerrar { border: 0; background: transparent; color: white; font-size: 1.4rem; cursor: pointer; }
+    .chat-mensajes { display: flex; flex: 1; flex-direction: column; gap: .7rem; overflow-y: auto; padding: 1rem; }
+    .mensaje { max-width: 88%; margin: 0; padding: .7rem .8rem; border-radius: 14px; background: #edf5f7; color: #274d62; line-height: 1.5; font-size: .92rem; }
+    .mensaje.usuario { align-self: flex-end; background: #dff2e9; color: #1b5145; }
+    .chat-formulario { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid #e4edf0; }
+    .chat-formulario input { min-width: 0; flex: 1; padding: .65rem .75rem; border: 1px solid #bfd4dd; border-radius: 10px; font: inherit; }
+    .chat-formulario button { padding: .6rem .8rem; border: 0; border-radius: 10px; background: #087e83; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    .solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 850px) {
+      .enlaces { display: none; }
+      .hero-grid, .historia, .contacto-grid { grid-template-columns: 1fr; }
+      .hero-imagen { max-width: 650px; margin: 0 auto; }
+      .hero-grid { gap: 2.5rem; }
+      .historia-imagen { order: 2; }
+    }
+    @media (max-width: 620px) {
+      .navegacion { min-height: 66px; }
+      .nav-whatsapp { display: none; }
+      .rejilla-beneficios { grid-template-columns: 1fr; }
+      .seccion { padding: 3.7rem 0; }
+      .llamada { align-items: flex-start; flex-direction: column; padding: 1.6rem; }
+      .hero-imagen img { border-radius: 22px; }
+      .sello { right: 8px; bottom: 10px; max-width: 190px; }
+      .chat-boton { right: .75rem; bottom: .75rem; }
+      .chat-panel { right: .75rem; bottom: 4.8rem; }
+      .mapa, .mapa iframe { min-height: 320px; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Lista de clientes - bd_ventas</h1>
-    <p class="total" id="total-clientes">Total de clientes: 0</p>
-    <section class="panel" aria-live="polite">
-      <div class="busqueda">
-        <label for="busqueda-nombre">Buscar por nombre</label>
-        <input id="busqueda-nombre" type="search" placeholder="Escribe un nombre..." autocomplete="off">
+  <header class="barra">
+    <div class="contenedor navegacion">
+      <a class="marca" href="#inicio" aria-label="Podología Elena Toledo, inicio">
+        <span class="marca-icono" aria-hidden="true">🦶</span>
+        <span>Podología<br>Elena Toledo</span>
+      </a>
+      <nav class="enlaces" aria-label="Navegación principal">
+        <a href="#importancia">Podología</a>
+        <a href="#beneficios">Beneficios</a>
+        <a href="#historia">Historia</a>
+        <a href="#contactanos">Contáctenos</a>
+      </nav>
+      <a class="btn btn-teal nav-whatsapp" href="https://wa.me/51926931022?text=Hola%2C%20quisiera%20consultar%20por%20podolog%C3%ADa" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="contenedor hero-grid">
+        <div>
+          <span class="etiqueta"><span class="punto"></span> Atención podológica en El Agustino</span>
+          <h1>Cuida tus pies. Disfruta cada paso.</h1>
+          <p class="hero-copy">Un espacio de atención cercana para el cuidado de tus pies, con Elena Toledo. Conoce los servicios, consulta tus dudas y coordina una cita fácilmente.</p>
+          <div class="acciones-hero">
+            <a class="btn btn-rojo" href="Servicio.html">Ver servicios de podología</a>
+            <a class="btn btn-claro" href="https://wa.me/51926931022?text=Hola%2C%20quisiera%20reservar%20una%20cita" target="_blank" rel="noopener noreferrer">Reservar una cita</a>
+          </div>
+          <div class="resumen">
+            <div><strong>Lunes a sábado</strong>8:00 a. m. – 6:00 p. m.</div>
+            <div><strong>Atención cercana</strong>El Agustino, Lima</div>
+          </div>
+        </div>
+        <div class="hero-imagen">
+          <img src="https://images.pexels.com/photos/5619447/pexels-photo-5619447.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Atención podológica cuidadosa en un consultorio" width="1200" height="900" fetchpriority="high">
+          <div class="sello"><strong>Elena Toledo</strong><span>Cuidado podológico con atención personalizada</span></div>
+        </div>
       </div>
-      <form class="formulario" id="formulario-cliente">
-        <h2 id="titulo-formulario">Nuevo cliente</h2>
-        <div class="campo">
-          <label for="nombre-cliente">Nombre *</label>
-          <input id="nombre-cliente" name="nombre" type="text" required maxlength="200">
+    </section>
+
+    <section class="seccion" id="importancia">
+      <div class="contenedor">
+        <div class="cabecera-seccion">
+          <span class="etiqueta">Bienestar desde los pies</span>
+          <h2>La importancia de la podología</h2>
+          <p>La podología se ocupa del cuidado de los pies, la piel y las uñas. La atención periódica ayuda a observar cambios a tiempo y a recibir orientación para una rutina de cuidado adecuada.</p>
         </div>
-        <div class="campo">
-          <label for="correo-cliente">Correo</label>
-          <input id="correo-cliente" name="correo" type="email" maxlength="320">
+        <div class="rejilla-beneficios" id="beneficios">
+          <article class="tarjeta">
+            <div class="icono-tarjeta" aria-hidden="true">🌿</div>
+            <h3>Cuidado preventivo</h3>
+            <p>Una revisión permite conversar sobre molestias, hábitos y señales que conviene atender con un profesional.</p>
+          </article>
+          <article class="tarjeta">
+            <div class="icono-tarjeta" aria-hidden="true">✨</div>
+            <h3>Comodidad diaria</h3>
+            <p>El cuidado apropiado de uñas y piel contribuye a que caminar y realizar tus actividades sea más cómodo.</p>
+          </article>
+          <article class="tarjeta">
+            <div class="icono-tarjeta" aria-hidden="true">👣</div>
+            <h3>Orientación personal</h3>
+            <p>Recibe recomendaciones generales de higiene, calzado y cuidado en casa según lo conversado durante tu atención.</p>
+          </article>
         </div>
-        <div class="campo">
-          <label for="telefono-cliente">Teléfono</label>
-          <input id="telefono-cliente" name="telefono" type="tel" maxlength="50">
+      </div>
+    </section>
+
+    <section class="seccion seccion-suave" id="historia">
+      <div class="contenedor historia">
+        <div class="historia-imagen">
+          <img src="https://images.pexels.com/photos/6094071/pexels-photo-6094071.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1100" alt="Profesional realizando un cuidado podológico" width="1100" height="825" loading="lazy">
         </div>
-        <div class="campo">
-          <label for="ciudad-cliente">Ciudad</label>
-          <input id="ciudad-cliente" name="ciudad" type="text" maxlength="120">
+        <div>
+          <span class="etiqueta">Una práctica dedicada al cuidado</span>
+          <h2>Historia de la podología</h2>
+          <p>El cuidado de los pies forma parte de la atención de la salud desde hace siglos. Con el tiempo, la podología se ha consolidado como un campo especializado que combina evaluación, higiene, prevención y tratamiento de afecciones del pie.</p>
+          <p class="nota-historia">Hoy, la atención podológica también pone énfasis en escuchar a cada persona y acompañarla con recomendaciones prácticas para cuidar sus pies todos los días.</p>
         </div>
-        <div class="acciones-formulario">
-          <button class="boton" id="guardar-cliente" type="submit">Guardar</button>
-          <button class="boton boton-secundario" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="contenedor llamada">
+        <div>
+          <span class="etiqueta" style="color:#a8e5d6">Atención en El Agustino</span>
+          <h2>Encuentra el servicio que necesitas</h2>
+          <p>Revisa la lista de servicios de podología y ponte en contacto para consultar disponibilidad y coordinar tu visita.</p>
         </div>
-        <p id="mensaje-operacion" role="status" aria-live="polite" hidden></p>
-      </form>
-      <p id="estado">Cargando...</p>
-      <div class="tabla-contenedor" id="contenedor-tabla" hidden>
-        <table>
-          <thead><tr>
-            <th scope="col" data-columna="id"><button type="button">ID</button></th>
-            <th scope="col" data-columna="nombre" aria-sort="ascending"><button type="button">Nombre ↑</button></th>
-            <th scope="col" data-columna="correo"><button type="button">Correo</button></th>
-            <th scope="col" data-columna="telefono"><button type="button">Teléfono</button></th>
-            <th scope="col" data-columna="ciudad"><button type="button">Ciudad</button></th>
-            <th scope="col">Acciones</th>
-          </tr></thead>
-          <tbody id="filas-clientes"></tbody>
-        </table>
+        <a class="btn btn-rojo" href="Servicio.html">Ver servicios</a>
+      </div>
+    </section>
+
+    <section class="seccion seccion-suave" id="contactanos">
+      <div class="contenedor">
+        <div class="cabecera-seccion">
+          <span class="etiqueta">Estamos para orientarte</span>
+          <h2>Contáctenos</h2>
+          <p>Escríbenos para consultar por los servicios o coordinar una cita.</p>
+        </div>
+        <div class="contacto-grid">
+          <div class="contacto-datos">
+            <h3>Podología Elena Toledo</h3>
+            <p class="dato"><small>Celular y WhatsApp</small><a href="https://wa.me/51926931022?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20podolog%C3%ADa" target="_blank" rel="noopener noreferrer">926 931 022 · Enviar mensaje</a></p>
+            <p class="dato"><small>Correo</small><a href="mailto:richardgereholliwod@gmail.com">richardgereholliwod@gmail.com</a></p>
+            <p class="dato"><small>Horario de atención</small><span>Lunes a sábado<br>8:00 a. m. – 6:00 p. m.</span></p>
+            <p class="dato"><small>Dirección de referencia</small><span>El Agustino, entre el puente peatonal Los Libertadores y la av. Malecón de la Amistad, Lima.</span></p>
+            <a class="btn btn-teal" href="https://www.google.com/maps/search/?api=1&amp;query=Puente+Los+Libertadores%2C+Av.+Malec%C3%B3n+de+la+Amistad%2C+El+Agustino%2C+Lima" target="_blank" rel="noopener noreferrer">Abrir mapa</a>
+          </div>
+          <div class="mapa">
+            <iframe title="Mapa de referencia: puente Los Libertadores y avenida Malecón de la Amistad, El Agustino" src="https://maps.google.com/maps?q=Puente%20Los%20Libertadores%2C%20Av.%20Malec%C3%B3n%20de%20la%20Amistad%2C%20El%20Agustino%2C%20Lima&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </div>
       </div>
     </section>
   </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-interior">
+      <span>© <span id="anio"></span> Podología Elena Toledo · El Agustino</span>
+      <span>Fotografías: <a href="https://www.pexels.com/photo/woman-on-a-procedure-in-a-clinic-5619447/" target="_blank" rel="noopener noreferrer">Nico Becker</a> y <a href="https://www.pexels.com/search/podiatrist/" target="_blank" rel="noopener noreferrer">Pexels</a></span>
+    </div>
+  </footer>
+
+  <button class="chat-boton" id="abrir-chat" type="button" aria-expanded="false" aria-controls="chat-panel">💬 Consultas rápidas</button>
+  <section class="chat-panel" id="chat-panel" aria-label="Asistente de consultas" hidden>
+    <div class="chat-cabecera">
+      <div><strong>Asistente de Podología</strong><small>Respuestas rápidas</small></div>
+      <button class="chat-cerrar" id="cerrar-chat" type="button" aria-label="Cerrar asistente">×</button>
+    </div>
+    <div class="chat-mensajes" id="chat-mensajes" role="log" aria-live="polite">
+      <p class="mensaje">¡Hola! Puedo ayudarte con el horario, la dirección, el teléfono y los servicios.</p>
+    </div>
+    <form class="chat-formulario" id="formulario-chat">
+      <label class="solo-lector" for="entrada-chat">Escribe tu consulta</label>
+      <input id="entrada-chat" type="text" placeholder="Escribe tu consulta..." autocomplete="off" required>
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
   <script>
-    const URL_SUPABASE = "https://ermhjrescuymghpafrgv.supabase.co";
-    const LLAVE_PUBLICABLE = "sb_publishable_6uDOnQL527JaKR1etVtPDA_iLKFbq98";
-    const { createClient } = supabase;
-    const clienteSupabase = createClient(URL_SUPABASE, LLAVE_PUBLICABLE);
-    const estado = document.getElementById("estado");
-    const filas = document.getElementById("filas-clientes");
-    const contenedorTabla = document.getElementById("contenedor-tabla");
-    const entradaBusqueda = document.getElementById("busqueda-nombre");
-    const totalClientes = document.getElementById("total-clientes");
-    const formulario = document.getElementById("formulario-cliente");
-    const tituloFormulario = document.getElementById("titulo-formulario");
-    const botonGuardar = document.getElementById("guardar-cliente");
-    const botonCancelar = document.getElementById("cancelar-edicion");
-    const mensajeOperacion = document.getElementById("mensaje-operacion");
-    let clienteEditandoId = null;
-    let clientes = [];
-    let columnaOrden = "nombre";
-    let sentidoOrden = 1;
+    document.getElementById("anio").textContent = String(new Date().getFullYear());
+    const botonChat = document.getElementById("abrir-chat");
+    const panelChat = document.getElementById("chat-panel");
+    const mensajesChat = document.getElementById("chat-mensajes");
+    const entradaChat = document.getElementById("entrada-chat");
 
-    function mostrarClientes() {
-      const termino = entradaBusqueda.value.trim().toLocaleLowerCase("es");
-      const visibles = clientes
-        .filter((cliente) => String(cliente.nombre ?? "").toLocaleLowerCase("es").includes(termino))
-        .sort((a, b) => {
-          const valorA = a[columnaOrden] ?? "";
-          const valorB = b[columnaOrden] ?? "";
-          if (columnaOrden === "id") return (Number(valorA) - Number(valorB)) * sentidoOrden;
-          return String(valorA).localeCompare(String(valorB), "es", { numeric: true, sensitivity: "base" }) * sentidoOrden;
-        });
+    function agregarMensaje(texto, autor) {
+      const mensaje = document.createElement("p");
+      mensaje.className = autor === "usuario" ? "mensaje usuario" : "mensaje";
+      mensaje.textContent = texto;
+      mensajesChat.appendChild(mensaje);
+      mensajesChat.scrollTop = mensajesChat.scrollHeight;
+    }
 
-      filas.replaceChildren();
-      for (const cliente of visibles) {
-        const fila = document.createElement("tr");
-        for (const valor of [cliente.id, cliente.nombre, cliente.correo, cliente.telefono, cliente.ciudad]) {
-          const celda = document.createElement("td");
-          celda.textContent = valor == null ? "" : String(valor);
-          fila.appendChild(celda);
-        }
-        const celdaAcciones = document.createElement("td");
-        const acciones = document.createElement("div");
-        acciones.className = "acciones-fila";
-        const botonEditar = document.createElement("button");
-        botonEditar.type = "button";
-        botonEditar.className = "boton boton-secundario";
-        botonEditar.textContent = "Editar";
-        botonEditar.addEventListener("click", () => editarCliente(cliente));
-        const botonEliminar = document.createElement("button");
-        botonEliminar.type = "button";
-        botonEliminar.className = "boton boton-peligro";
-        botonEliminar.textContent = "Eliminar";
-        botonEliminar.addEventListener("click", () => eliminarCliente(cliente));
-        acciones.append(botonEditar, botonEliminar);
-        celdaAcciones.appendChild(acciones);
-        fila.appendChild(celdaAcciones);
-        filas.appendChild(fila);
+    function responderConsulta(consulta) {
+      const texto = consulta.toLocaleLowerCase("es");
+      if (texto.includes("horario") || texto.includes("atienden") || texto.includes("abren")) {
+        return "Atendemos de lunes a sábado, de 8:00 a. m. a 6:00 p. m. Los domingos no hay atención.";
       }
+      if (texto.includes("dirección") || texto.includes("direccion") || texto.includes("ubicación") || texto.includes("ubicacion") || texto.includes("dónde")) {
+        return "Estamos en El Agustino, entre el puente peatonal Los Libertadores y la av. Malecón de la Amistad. Usa el botón Abrir mapa para ver la referencia.";
+      }
+      if (texto.includes("teléfono") || texto.includes("telefono") || texto.includes("celular") || texto.includes("whatsapp") || texto.includes("contacto")) {
+        return "Puedes escribir por WhatsApp o llamar al 926 931 022.";
+      }
+      if (texto.includes("correo") || texto.includes("email") || texto.includes("e-mail")) {
+        return "Nuestro correo de contacto es richardgereholliwod@gmail.com.";
+      }
+      if (texto.includes("servicio") || texto.includes("precio") || texto.includes("costo")) {
+        return "Puedes consultar los servicios disponibles en la sección Servicios de esta página.";
+      }
+      if (texto.includes("cita") || texto.includes("reservar")) {
+        return "Para coordinar una cita, escríbenos por WhatsApp al 926 931 022.";
+      }
+      if (texto.includes("hola") || texto.includes("buenos") || texto.includes("buenas")) {
+        return "¡Hola! ¿Quieres conocer el horario, la dirección, el teléfono o los servicios?";
+      }
+      return "Puedo responder consultas básicas sobre horario, dirección, contacto y servicios. Para otras consultas, escríbenos por WhatsApp al 926 931 022.";
     }
 
-    entradaBusqueda.addEventListener("input", mostrarClientes);
-    document.querySelectorAll("th[data-columna]").forEach((encabezado) => {
-      encabezado.querySelector("button").addEventListener("click", () => {
-        const columna = encabezado.dataset.columna;
-        sentidoOrden = columna === columnaOrden ? -sentidoOrden : 1;
-        columnaOrden = columna;
-        document.querySelectorAll("th[data-columna]").forEach((otro) => {
-          const ordenActivo = otro === encabezado;
-          otro.setAttribute("aria-sort", ordenActivo ? (sentidoOrden === 1 ? "ascending" : "descending") : "none");
-          const nombre = otro.dataset.columna === "telefono" ? "Teléfono" : otro.dataset.columna[0].toUpperCase() + otro.dataset.columna.slice(1);
-          otro.querySelector("button").textContent = ordenActivo ? `${nombre} ${sentidoOrden === 1 ? "↑" : "↓"}` : nombre;
-        });
-        mostrarClientes();
-      });
+    botonChat.addEventListener("click", () => {
+      panelChat.hidden = false;
+      botonChat.setAttribute("aria-expanded", "true");
+      entradaChat.focus();
     });
-
-    function mostrarMensaje(texto, esError = false) {
-      mensajeOperacion.textContent = texto;
-      mensajeOperacion.classList.toggle("error", esError);
-      mensajeOperacion.hidden = false;
-    }
-
-    function limpiarFormulario() {
-      formulario.reset();
-      clienteEditandoId = null;
-      tituloFormulario.textContent = "Nuevo cliente";
-      botonGuardar.textContent = "Guardar";
-      botonCancelar.hidden = true;
-    }
-
-    function editarCliente(cliente) {
-      clienteEditandoId = cliente.id;
-      formulario.elements.nombre.value = cliente.nombre ?? "";
-      formulario.elements.correo.value = cliente.correo ?? "";
-      formulario.elements.telefono.value = cliente.telefono ?? "";
-      formulario.elements.ciudad.value = cliente.ciudad ?? "";
-      tituloFormulario.textContent = `Editar cliente #${cliente.id}`;
-      botonGuardar.textContent = "Guardar cambios";
-      botonCancelar.hidden = false;
-      mensajeOperacion.hidden = true;
-      document.getElementById("nombre-cliente").focus();
-    }
-
-    botonCancelar.addEventListener("click", () => {
-      limpiarFormulario();
-      mensajeOperacion.hidden = true;
+    document.getElementById("cerrar-chat").addEventListener("click", () => {
+      panelChat.hidden = true;
+      botonChat.setAttribute("aria-expanded", "false");
+      botonChat.focus();
     });
-
-    formulario.addEventListener("submit", async (evento) => {
+    document.getElementById("formulario-chat").addEventListener("submit", (evento) => {
       evento.preventDefault();
-      const valores = new FormData(formulario);
-      const datosCliente = {
-        nombre: String(valores.get("nombre") ?? "").trim(),
-        correo: String(valores.get("correo") ?? "").trim() || null,
-        telefono: String(valores.get("telefono") ?? "").trim() || null,
-        ciudad: String(valores.get("ciudad") ?? "").trim() || null
-      };
-      if (!datosCliente.nombre) {
-        mostrarMensaje("El nombre es obligatorio.", true);
-        return;
-      }
-
-      botonGuardar.disabled = true;
-      const idEditado = clienteEditandoId;
-      const resultado = idEditado === null
-        ? await clienteSupabase.from("clientes").insert([datosCliente]).select("id")
-        : await clienteSupabase.from("clientes").update(datosCliente).eq("id", idEditado).select("id");
-      botonGuardar.disabled = false;
-
-      if (resultado.error) {
-        mostrarMensaje(`No se pudo ${idEditado === null ? "guardar" : "actualizar"} el cliente: ${resultado.error.message}`, true);
-        return;
-      }
-      if (!resultado.data?.length) {
-        mostrarMensaje("No se encontró el cliente o no tienes permiso para modificarlo.", true);
-        return;
-      }
-
-      limpiarFormulario();
-      mostrarMensaje(idEditado === null ? "Cliente guardado correctamente." : "Cliente actualizado correctamente.");
-      await cargarClientes();
-    });
-
-    async function eliminarCliente(cliente) {
-      if (!confirm(`¿Seguro que deseas eliminar al cliente ${cliente.nombre}?`)) return;
-      const { data, error } = await clienteSupabase.from("clientes").delete().eq("id", cliente.id).select("id");
-      if (error) {
-        mostrarMensaje(`No se pudo eliminar el cliente: ${error.message}`, true);
-        return;
-      }
-      if (!data?.length) {
-        mostrarMensaje("No se eliminó el cliente. Puede que ya no exista o no tengas permiso.", true);
-        return;
-      }
-      if (clienteEditandoId === cliente.id) limpiarFormulario();
-      mostrarMensaje("Cliente eliminado correctamente.");
-      await cargarClientes();
-    }
-
-    async function cargarClientes() {
-      const { data, error } = await clienteSupabase
-        .from("clientes")
-        .select("id, nombre, correo, telefono, ciudad")
-        .order("nombre", { ascending: true });
-
-      if (error) {
-        estado.textContent = `No se pudieron cargar los clientes: ${error.message}`;
-        return;
-      }
-      clientes = data ?? [];
-      totalClientes.textContent = `Total de clientes: ${clientes.length}`;
-      if (clientes.length === 0) {
-        filas.replaceChildren();
-        contenedorTabla.hidden = true;
-        estado.textContent = "No hay clientes registrados.";
-        estado.hidden = false;
-        return;
-      }
-
-      mostrarClientes();
-      estado.hidden = true;
-      contenedorTabla.hidden = false;
-    }
-
-    cargarClientes().catch((error) => {
-      estado.textContent = `Ocurrió un error al consultar Supabase: ${error.message}`;
+      const consulta = entradaChat.value.trim();
+      if (!consulta) return;
+      agregarMensaje(consulta, "usuario");
+      agregarMensaje(responderConsulta(consulta), "asistente");
+      entradaChat.value = "";
+      entradaChat.focus();
     });
   </script>
 </body>

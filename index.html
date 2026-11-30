@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Atención podológica en El Agustino con Elena Toledo. Horarios, ubicación y contacto por WhatsApp.">
   <title>Podología Elena Toledo | El Agustino</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #17324a; background: #f4f8fb; font-synthesis: none; }
     * { box-sizing: border-box; }
@@ -84,6 +85,38 @@
     .chat-formulario { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid #e4edf0; }
     .chat-formulario input { min-width: 0; flex: 1; padding: .65rem .75rem; border: 1px solid #bfd4dd; border-radius: 10px; font: inherit; }
     .chat-formulario button { padding: .6rem .8rem; border: 0; border-radius: 10px; background: #087e83; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    .clientes-seccion { background: #f4f8fb; }
+    .clientes-panel { overflow: hidden; border: 1px solid #d5e5eb; border-radius: 22px; background: white; box-shadow: 0 16px 42px #173f5814; }
+    .clientes-total { margin: 0 0 1rem; color: #176176; font-weight: 800; }
+    .clientes-controles { display: grid; grid-template-columns: 1fr minmax(240px, .8fr); gap: 1rem; padding: 1.3rem; border-bottom: 1px solid #e0ebef; }
+    .clientes-formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .clientes-formulario h3, .clientes-formulario .acciones-cliente, .clientes-formulario #mensaje-cliente { grid-column: 1 / -1; }
+    .clientes-formulario h3 { margin: 0; color: #17516e; }
+    .campo-cliente label { display: block; margin-bottom: .35rem; color: #365f72; font-size: .9rem; font-weight: 700; }
+    .campo-cliente input { width: 100%; padding: .65rem .75rem; border: 1px solid #bdd1db; border-radius: 9px; color: #17324a; font: inherit; }
+    .campo-cliente input:focus, .busqueda-clientes:focus { border-color: #25849a; outline: 3px solid #25849a2b; }
+    .busqueda-clientes { width: 100%; align-self: start; padding: .75rem .85rem; border: 1px solid #bdd1db; border-radius: 10px; color: #17324a; background: white; font: inherit; }
+    .acciones-cliente { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .boton-cliente { padding: .62rem .85rem; border: 1px solid #117c86; border-radius: 9px; background: #117c86; color: white; font: inherit; font-weight: 750; cursor: pointer; }
+    .boton-cliente:hover { background: #0b626e; }
+    .boton-cliente:disabled { opacity: .6; cursor: wait; }
+    .boton-cliente-secundario { border-color: #b6ccd7; background: white; color: #205b74; }
+    .boton-cliente-secundario:hover { background: #edf5f7; }
+    .boton-cliente-peligro { border-color: #bd3b45; background: #bd3b45; }
+    .mensaje-cliente { grid-column: 1 / -1; margin: 0; color: #246846; line-height: 1.5; }
+    .mensaje-cliente.error { color: #aa2d37; }
+    .estado-clientes { margin: 0; padding: 1rem 1.3rem; color: #4e6c7e; }
+    .tabla-clientes { overflow-x: auto; }
+    .tabla-clientes table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
+    .tabla-clientes th, .tabla-clientes td { padding: .85rem 1rem; border-bottom: 1px solid #e5edf0; vertical-align: top; }
+    .tabla-clientes th { background: #153f5b; color: white; font-size: .88rem; }
+    .tabla-clientes tbody tr:nth-child(even) { background: #f4f9fa; }
+    .tabla-clientes tbody tr:hover { background: #e9f5f5; }
+    .tabla-clientes tbody tr:last-child td { border-bottom: 0; }
+    .acciones-fila-clientes { display: flex; gap: .45rem; white-space: nowrap; }
+    @media (max-width: 850px) { .clientes-controles { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) { .clientes-formulario { grid-template-columns: 1fr; } }
+
     .solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (max-width: 850px) {
       .enlaces { display: none; }
@@ -118,6 +151,7 @@
         <a href="#beneficios">Beneficios</a>
         <a href="#historia">Historia</a>
         <a href="#contactanos">Contáctenos</a>
+        <a href="#clientes">Clientes</a>
       </nav>
       <a class="btn btn-teal nav-whatsapp" href="https://wa.me/51926931022?text=Hola%2C%20quisiera%20consultar%20por%20podolog%C3%ADa" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
     </div>
@@ -220,6 +254,57 @@
         </div>
       </div>
     </section>
+    <section class="seccion clientes-seccion" id="clientes">
+      <div class="contenedor">
+        <div class="cabecera-seccion">
+          <span class="etiqueta">Administración</span>
+          <h2>Listado de clientes</h2>
+          <p>Consulta, registra, actualiza o elimina los datos de clientes.</p>
+        </div>
+        <p class="clientes-total" id="total-clientes">Total de clientes: 0</p>
+        <div class="clientes-panel">
+          <div class="clientes-controles">
+            <form class="clientes-formulario" id="formulario-cliente">
+              <h3 id="titulo-formulario-cliente">Nuevo cliente</h3>
+              <div class="campo-cliente">
+                <label for="nombre-cliente">Nombre *</label>
+                <input id="nombre-cliente" name="nombre" type="text" required maxlength="200">
+              </div>
+              <div class="campo-cliente">
+                <label for="correo-cliente">Correo</label>
+                <input id="correo-cliente" name="correo" type="email" maxlength="320">
+              </div>
+              <div class="campo-cliente">
+                <label for="telefono-cliente">Teléfono</label>
+                <input id="telefono-cliente" name="telefono" type="tel" maxlength="50">
+              </div>
+              <div class="campo-cliente">
+                <label for="ciudad-cliente">Ciudad</label>
+                <input id="ciudad-cliente" name="ciudad" type="text" maxlength="120">
+              </div>
+              <div class="acciones-cliente">
+                <button class="boton-cliente" id="guardar-cliente" type="submit">Guardar</button>
+                <button class="boton-cliente boton-cliente-secundario" id="cancelar-edicion-cliente" type="button" hidden>Cancelar edición</button>
+              </div>
+              <p class="mensaje-cliente" id="mensaje-cliente" role="status" aria-live="polite" hidden></p>
+            </form>
+            <div>
+              <label class="solo-lector" for="buscar-cliente">Buscar clientes por nombre</label>
+              <input class="busqueda-clientes" id="buscar-cliente" type="search" placeholder="Buscar por nombre..." autocomplete="off">
+            </div>
+          </div>
+          <p class="estado-clientes" id="estado-clientes" role="status" aria-live="polite">Cargando clientes...</p>
+          <div class="tabla-clientes" id="tabla-clientes" hidden>
+            <table>
+              <thead>
+                <tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Ciudad</th><th scope="col">Acciones</th></tr>
+              </thead>
+              <tbody id="filas-clientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="pie">
@@ -305,6 +390,201 @@
       entradaChat.value = "";
       entradaChat.focus();
     });
+
+    const URL_SUPABASE_CLIENTES = "https://ermhjrescuymghpafrgv.supabase.co";
+    const LLAVE_PUBLICABLE_CLIENTES = "sb_publishable_6uDOnQL527JaKR1etVtPDA_iLKFbq98";
+    const estadoClientes = document.getElementById("estado-clientes");
+    const tablaClientes = document.getElementById("tabla-clientes");
+    const filasClientes = document.getElementById("filas-clientes");
+    const totalClientes = document.getElementById("total-clientes");
+    const formularioCliente = document.getElementById("formulario-cliente");
+    const tituloFormularioCliente = document.getElementById("titulo-formulario-cliente");
+    const botonGuardarCliente = document.getElementById("guardar-cliente");
+    const botonCancelarCliente = document.getElementById("cancelar-edicion-cliente");
+    const mensajeCliente = document.getElementById("mensaje-cliente");
+    const busquedaClientes = document.getElementById("buscar-cliente");
+    let clienteEditandoId = null;
+    let listaClientes = [];
+    let clienteSupabase = null;
+
+    if (window.supabase) {
+      clienteSupabase = window.supabase.createClient(URL_SUPABASE_CLIENTES, LLAVE_PUBLICABLE_CLIENTES);
+    } else {
+      estadoClientes.textContent = "No se pudo iniciar la conexión. Recarga la página e inténtalo de nuevo.";
+    }
+
+    function mostrarMensajeCliente(texto, esError) {
+      mensajeCliente.textContent = texto;
+      mensajeCliente.classList.toggle("error", Boolean(esError));
+      mensajeCliente.hidden = false;
+    }
+
+    function dibujarClientes() {
+      const termino = busquedaClientes.value.trim().toLocaleLowerCase("es");
+      const visibles = listaClientes.filter((cliente) =>
+        String(cliente.nombre ?? "").toLocaleLowerCase("es").includes(termino)
+      );
+      filasClientes.replaceChildren();
+
+      for (const cliente of visibles) {
+        const fila = document.createElement("tr");
+        for (const valor of [cliente.id, cliente.nombre, cliente.correo, cliente.telefono, cliente.ciudad]) {
+          const celda = document.createElement("td");
+          celda.textContent = valor == null ? "" : String(valor);
+          fila.appendChild(celda);
+        }
+        const celdaAcciones = document.createElement("td");
+        const grupo = document.createElement("div");
+        grupo.className = "acciones-fila-clientes";
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "boton-cliente boton-cliente-secundario";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => editarCliente(cliente));
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "boton-cliente boton-cliente-peligro";
+        eliminar.textContent = "Eliminar";
+        eliminar.addEventListener("click", () => eliminarCliente(cliente));
+        grupo.append(editar, eliminar);
+        celdaAcciones.appendChild(grupo);
+        fila.appendChild(celdaAcciones);
+        filasClientes.appendChild(fila);
+      }
+    }
+
+    async function cargarClientes() {
+      if (!clienteSupabase) return;
+      estadoClientes.hidden = false;
+      estadoClientes.textContent = "Cargando clientes...";
+      const { data, error } = await clienteSupabase
+        .from("clientes")
+        .select("id, nombre, correo, telefono, ciudad")
+        .order("nombre", { ascending: true });
+
+      if (error) {
+        estadoClientes.textContent = "No se pudieron cargar los clientes: " + error.message;
+        tablaClientes.hidden = true;
+        return;
+      }
+
+      listaClientes = data ?? [];
+      totalClientes.textContent = "Total de clientes: " + listaClientes.length;
+      if (listaClientes.length === 0) {
+        filasClientes.replaceChildren();
+        tablaClientes.hidden = true;
+        estadoClientes.textContent = "No hay clientes registrados.";
+        return;
+      }
+
+      dibujarClientes();
+      estadoClientes.hidden = true;
+      tablaClientes.hidden = false;
+    }
+
+    function editarCliente(cliente) {
+      clienteEditandoId = cliente.id;
+      formularioCliente.elements.nombre.value = cliente.nombre ?? "";
+      formularioCliente.elements.correo.value = cliente.correo ?? "";
+      formularioCliente.elements.telefono.value = cliente.telefono ?? "";
+      formularioCliente.elements.ciudad.value = cliente.ciudad ?? "";
+      tituloFormularioCliente.textContent = "Editar cliente #" + cliente.id;
+      botonGuardarCliente.textContent = "Guardar cambios";
+      botonCancelarCliente.hidden = false;
+      mensajeCliente.hidden = true;
+      document.getElementById("nombre-cliente").focus();
+    }
+
+    function limpiarFormularioCliente() {
+      formularioCliente.reset();
+      clienteEditandoId = null;
+      tituloFormularioCliente.textContent = "Nuevo cliente";
+      botonGuardarCliente.textContent = "Guardar";
+      botonCancelarCliente.hidden = true;
+    }
+
+    busquedaClientes.addEventListener("input", dibujarClientes);
+    botonCancelarCliente.addEventListener("click", () => {
+      limpiarFormularioCliente();
+      mensajeCliente.hidden = true;
+    });
+
+    formularioCliente.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const valores = new FormData(formularioCliente);
+      const datos = {
+        nombre: String(valores.get("nombre") ?? "").trim(),
+        correo: String(valores.get("correo") ?? "").trim() || null,
+        telefono: String(valores.get("telefono") ?? "").trim() || null,
+        ciudad: String(valores.get("ciudad") ?? "").trim() || null
+      };
+      if (!datos.nombre) {
+        mostrarMensajeCliente("El nombre es obligatorio.", true);
+        return;
+      }
+      if (!clienteSupabase) {
+        mostrarMensajeCliente("La conexión con la base de datos no está disponible.", true);
+        return;
+      }
+
+      const idEditado = clienteEditandoId;
+      botonGuardarCliente.disabled = true;
+      try {
+        const resultado = idEditado === null
+          ? await clienteSupabase.from("clientes").insert([datos]).select("id")
+          : await clienteSupabase.from("clientes").update(datos).eq("id", idEditado).select("id");
+
+        if (resultado.error) {
+          mostrarMensajeCliente("No se pudo " + (idEditado === null ? "guardar" : "actualizar") + " el cliente: " + resultado.error.message, true);
+          return;
+        }
+        if (!resultado.data?.length) {
+          mostrarMensajeCliente("No se encontró el cliente o no tienes permiso para modificarlo.", true);
+          return;
+        }
+
+        limpiarFormularioCliente();
+        mostrarMensajeCliente(idEditado === null ? "Cliente guardado correctamente." : "Cliente actualizado correctamente.", false);
+        await cargarClientes();
+      } catch (error) {
+        mostrarMensajeCliente("Ocurrió un error de conexión. Revisa tu internet e inténtalo de nuevo.", true);
+      } finally {
+        botonGuardarCliente.disabled = false;
+      }
+    });
+
+    async function eliminarCliente(cliente) {
+      if (!confirm("¿Seguro que deseas eliminar al cliente " + cliente.nombre + "?")) return;
+      if (!clienteSupabase) {
+        mostrarMensajeCliente("La conexión con la base de datos no está disponible.", true);
+        return;
+      }
+      try {
+        const { data, error } = await clienteSupabase
+          .from("clientes")
+          .delete()
+          .eq("id", cliente.id)
+          .select("id");
+        if (error) {
+          mostrarMensajeCliente("No se pudo eliminar el cliente: " + error.message, true);
+          return;
+        }
+        if (!data?.length) {
+          mostrarMensajeCliente("No se eliminó el cliente. Puede que ya no exista o no tengas permiso.", true);
+          return;
+        }
+        if (clienteEditandoId === cliente.id) limpiarFormularioCliente();
+        mostrarMensajeCliente("Cliente eliminado correctamente.", false);
+        await cargarClientes();
+      } catch (error) {
+        mostrarMensajeCliente("Ocurrió un error de conexión. Revisa tu internet e inténtalo de nuevo.", true);
+      }
+    }
+
+    cargarClientes().catch(() => {
+      estadoClientes.textContent = "Ocurrió un error al consultar la base de datos. Revisa tu conexión e inténtalo de nuevo.";
+    });
+    
   </script>
 </body>
 </html>

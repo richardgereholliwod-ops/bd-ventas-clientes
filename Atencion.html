@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Registro de atenciones de podología de Elena Toledo en El Agustino.">
+  <title>Atenciones de podología | Elena Toledo</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17324a; background: #f2f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.4rem 1rem 3rem; }
+    a { color: inherit; }
+    .contenedor { width: min(1120px, calc(100% - 1rem)); margin: 0 auto; }
+    .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .marca { color: #155476; font-weight: 850; text-decoration: none; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    .nav-links a { color: #226d83; font-weight: 700; text-decoration: none; }
+    .nav-links a:hover { text-decoration: underline; }
+    .hero { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 2rem; margin-bottom: 1.7rem; padding: clamp(1.25rem,3vw,2.5rem); border: 1px solid #d7e6e8; border-radius: 24px; background: linear-gradient(125deg,#e8f5f3,#f6fafb 65%,#e8f0fa); }
+    .etiqueta { color: #117c86; font-size: .8rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { margin: .7rem 0 .7rem; color: #143b58; font-size: clamp(2rem,4.8vw,3.2rem); letter-spacing: -.04em; }
+    .hero p { max-width: 640px; margin: 0; color: #5a7587; line-height: 1.75; }
+    .hero-galeria { display: grid; grid-template-columns: 1.1fr .9fr; gap: .75rem; align-items: end; }
+    .hero-galeria img { width: 100%; height: 240px; border-radius: 16px; object-fit: cover; }
+    .hero-galeria img:last-child { height: 180px; }
+    .hero-chip { display: inline-block; margin-top: 1rem; padding: .55rem .75rem; border-radius: 999px; background: #d8efea; color: #216263; font-size: .9rem; font-weight: 700; }
+    .nota { margin: 0 0 1.5rem; padding: 1rem 1.2rem; border-left: 4px solid #19a184; border-radius: 0 14px 14px 0; background: #e9f5f2; color: #3c6771; line-height: 1.65; }
+    .barra-listado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: .8rem; }
+    .barra-listado h2 { margin: 0; color: #143b58; font-size: 1.55rem; }
+    .total { margin: .4rem 0 0; color: #2a627b; font-weight: 800; }
+    .buscar { width: min(100%, 360px); padding: .75rem .9rem; border: 1px solid #b7cfdb; border-radius: 11px; background: white; color: #17324a; font: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: #25849a; outline: 3px solid #25849a2b; }
+    .panel { overflow: hidden; border: 1px solid #d6e4e9; border-radius: 18px; background: white; box-shadow: 0 16px 42px #173f5814; }
+    .formulario { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .9rem; padding: 1.25rem; border-bottom: 1px solid #deeaee; }
+    .formulario h3, .formulario .acciones, .formulario #mensaje { grid-column: 1 / -1; }
+    .formulario h3 { margin: 0; color: #17516e; font-size: 1.2rem; }
+    .campo label { display: block; margin-bottom: .35rem; color: #365f72; font-size: .92rem; font-weight: 750; }
+    .campo input, .campo select, .campo textarea { display: block; width: 100%; min-height: 46px; padding: .68rem .75rem; border: 1px solid #bdd1db; border-radius: 10px; color: #17324a; background: white; font: inherit; }
+    .campo textarea { min-height: 80px; resize: vertical; }
+    .acciones { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .boton { padding: .68rem 1rem; border: 1px solid #117c86; border-radius: 10px; background: #117c86; color: white; font: inherit; font-weight: 800; cursor: pointer; }
+    .boton:hover { background: #0b626e; }
+    .boton:disabled { opacity: .6; cursor: wait; }
+    .boton-secundario { border-color: #b6ccd7; background: white; color: #205b74; }
+    .boton-secundario:hover { background: #edf5f7; }
+    .boton-peligro { border-color: #bd3b45; background: #bd3b45; }
+    .boton-peligro:hover { background: #a32d38; }
+    #mensaje { grid-column: 1 / -1; margin: 0; color: #246846; line-height: 1.5; }
+    #mensaje.error { color: #aa2d37; }
+    #estado { margin: 0; padding: 1rem 1.2rem; color: #4e6c7e; }
+    .tabla-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 940px; border-collapse: collapse; text-align: left; }
+    th, td { padding: .82rem .9rem; border-bottom: 1px solid #e5edf0; vertical-align: top; }
+    th { background: #153f5b; color: white; font-size: .87rem; }
+    tbody tr:nth-child(even) { background: #f4f9fa; }
+    tbody tr:hover { background: #e9f5f5; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.comentario { max-width: 330px; white-space: pre-wrap; }
+    td.costo { color: #255b70; font-weight: 750; white-space: nowrap; }
+    td.fecha { white-space: nowrap; }
+    .acciones-fila { display: flex; gap: .45rem; white-space: nowrap; }
+    .pie { margin-top: 1.5rem; color: #668090; font-size: .88rem; }
+    .solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } .formulario { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 600px) {
+      body { padding: 1rem .65rem 2rem; }
+      .barra { align-items: flex-start; flex-direction: column; }
+      .hero-galeria img { height: 175px; }
+      .hero-galeria img:last-child { height: 140px; }
+      .barra-listado { align-items: stretch; flex-direction: column; }
+      .buscar { width: 100%; }
+      .formulario { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="barra">
+      <a class="marca" href="index.html">Podología Elena Toledo</a>
+      <nav class="nav-links" aria-label="Navegación de páginas">
+        <a href="Servicio.html">Servicios</a>
+        <a href="index.html">Inicio</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="etiqueta">Seguimiento del cuidado podológico</span>
+        <h1>Registro de atenciones</h1>
+        <p>Organiza la atención de cada cliente, el servicio realizado, los comentarios, la fecha y el costo acordado.</p>
+        <span class="hero-chip">El Agustino · Elena Toledo</span>
+      </div>
+      <div class="hero-galeria">
+        <img src="https://images.pexels.com/photos/5619447/pexels-photo-5619447.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900" alt="Atención podológica en un consultorio" width="900" height="650">
+        <img src="https://images.pexels.com/photos/6094071/pexels-photo-6094071.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=700" alt="Cuidado profesional de los pies" width="700" height="520" loading="lazy">
+      </div>
+    </section>
+
+    <p class="nota">Selecciona al cliente y el servicio. Al elegir un servicio, su costo se copia automáticamente; puedes cambiarlo antes de guardar.</p>
+
+    <section aria-labelledby="titulo-listado">
+      <div class="barra-listado">
+        <div>
+          <h2 id="titulo-listado">Atenciones registradas</h2>
+          <p class="total" id="total-atenciones">Total de atenciones: 0</p>
+        </div>
+        <div>
+          <label class="solo-lector" for="buscar-atencion">Buscar por comentario</label>
+          <input class="buscar" id="buscar-atencion" type="search" placeholder="Buscar por comentario..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="panel">
+        <form class="formulario" id="formulario-atencion">
+          <h3 id="titulo-formulario">Nueva atención</h3>
+          <div class="campo">
+            <label for="cliente-atencion">Cliente *</label>
+            <select id="cliente-atencion" name="id_cliente" required>
+              <option value="">Selecciona un cliente</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="servicio-atencion">Servicio *</label>
+            <select id="servicio-atencion" name="id_servicio" required>
+              <option value="">Selecciona un servicio</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="costo-atencion">Costo (S/)</label>
+            <input id="costo-atencion" name="costo" type="number" min="0" step="0.01" inputmode="decimal">
+          </div>
+          <div class="campo">
+            <label for="fecha-atencion">Fecha y hora *</label>
+            <input id="fecha-atencion" name="fecha" type="datetime-local" required>
+          </div>
+          <div class="campo" style="grid-column:span 2">
+            <label for="comentario-atencion">Comentario</label>
+            <textarea id="comentario-atencion" name="comentario" maxlength="2000" placeholder="Notas de la atención"></textarea>
+          </div>
+          <div class="acciones">
+            <button class="boton" id="guardar-atencion" type="submit">Guardar</button>
+            <button class="boton boton-secundario" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
+          </div>
+          <p id="mensaje" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <p id="estado" role="status" aria-live="polite">Cargando atenciones...</p>
+        <div class="tabla-wrap" id="contenedor-tabla" hidden>
+          <table>
+            <thead>
+              <tr><th scope="col">ID</th><th scope="col">Nombre del cliente</th><th scope="col">Nombre del servicio</th><th scope="col">Comentario</th><th scope="col">Costo</th><th scope="col">Fecha</th><th scope="col">Acciones</th></tr>
+            </thead>
+            <tbody id="filas-atenciones"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="pie">Para coordinar una cita, comunícate con Elena Toledo al <a href="https://wa.me/51926931022" target="_blank" rel="noopener noreferrer">926 931 022 por WhatsApp</a>.</p>
+  </main>
+
+  <script>
+    const URL_SUPABASE = "https://ermhjrescuymghpafrgv.supabase.co";
+    const LLAVE_PUBLICABLE = "sb_publishable_6uDOnQL527JaKR1etVtPDA_iLKFbq98";
+    const { createClient } = supabase;
+    const clienteSupabase = createClient(URL_SUPABASE, LLAVE_PUBLICABLE);
+    const filas = document.getElementById("filas-atenciones");
+    const estado = document.getElementById("estado");
+    const contenedorTabla = document.getElementById("contenedor-tabla");
+    const totalAtenciones = document.getElementById("total-atenciones");
+    const busqueda = document.getElementById("buscar-atencion");
+    const formulario = document.getElementById("formulario-atencion");
+    const tituloFormulario = document.getElementById("titulo-formulario");
+    const botonGuardar = document.getElementById("guardar-atencion");
+    const botonCancelar = document.getElementById("cancelar-edicion");
+    const mensaje = document.getElementById("mensaje");
+    const selectCliente = document.getElementById("cliente-atencion");
+    const selectServicio = document.getElementById("servicio-atencion");
+    const inputCosto = document.getElementById("costo-atencion");
+    const inputFecha = document.getElementById("fecha-atencion");
+    let atenciones = [];
+    let clientes = [];
+    let servicios = [];
+    let atencionEditandoId = null;
+
+    function mostrarMensaje(texto, error = false) {
+      mensaje.textContent = texto;
+      mensaje.classList.toggle("error", error);
+      mensaje.hidden = false;
+    }
+
+    function fechaLocalActual() {
+      const ahora = new Date();
+      const local = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 16);
+    }
+
+    function cargarOpciones(select, registros, columnaNombre, textoInicial) {
+      select.replaceChildren();
+      const inicial = document.createElement("option");
+      inicial.value = "";
+      inicial.textContent = textoInicial;
+      select.appendChild(inicial);
+      for (const registro of registros) {
+        const opcion = document.createElement("option");
+        opcion.value = String(registro.id);
+        opcion.textContent = registro[columnaNombre] ?? "";
+        if (select === selectServicio) {
+          opcion.dataset.costo = registro.costo == null ? "" : String(registro.costo);
+        }
+        select.appendChild(opcion);
+      }
+    }
+
+    function actualizarCostoDesdeServicio() {
+      const opcion = selectServicio.options[selectServicio.selectedIndex];
+      const costoServicio = opcion?.dataset.costo ?? "";
+      inputCosto.value = costoServicio;
+    }
+
+    selectServicio.addEventListener("change", actualizarCostoDesdeServicio);
+
+    async function cargarReferencias() {
+      const [resultadoClientes, resultadoServicios] = await Promise.all([
+        clienteSupabase.from("clientes").select("id,nombre").order("nombre", { ascending: true }),
+        clienteSupabase.from("servicios").select("id,nombre,costo").order("nombre", { ascending: true })
+      ]);
+      if (resultadoClientes.error) throw resultadoClientes.error;
+      if (resultadoServicios.error) throw resultadoServicios.error;
+      clientes = resultadoClientes.data ?? [];
+      servicios = resultadoServicios.data ?? [];
+      cargarOpciones(selectCliente, clientes, "nombre", "Selecciona un cliente");
+      cargarOpciones(selectServicio, servicios, "nombre", "Selecciona un servicio");
+      if (clientes.length === 0) {
+        mostrarMensaje("No hay clientes disponibles. Primero registra un cliente desde la página principal.", true);
+      }
+      if (servicios.length === 0) {
+        mostrarMensaje("No hay servicios registrados. Primero registra un servicio en Servicio.html.", true);
+      }
+    }
+
+    function dibujarAtenciones() {
+      const termino = busqueda.value.trim().toLocaleLowerCase("es");
+      const visibles = atenciones.filter((atencion) =>
+        String(atencion.comentario ?? "").toLocaleLowerCase("es").includes(termino)
+      );
+      filas.replaceChildren();
+      for (const atencion of visibles) {
+        const fila = document.createElement("tr");
+        const nombreCliente = atencion.cliente?.nombre ?? "Cliente #" + atencion.id_cliente;
+        const nombreServicio = atencion.servicio?.nombre ?? "—";
+        const fechaMostrada = atencion.fecha
+          ? new Date(atencion.fecha).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" })
+          : "";
+        const valores = [atencion.id, nombreCliente, nombreServicio, atencion.comentario, atencion.costo, fechaMostrada];
+        valores.forEach((valor, indice) => {
+          const celda = document.createElement("td");
+          if (indice === 3) celda.className = "comentario";
+          if (indice === 4) {
+            celda.className = "costo";
+            celda.textContent = valor == null || valor === "" ? "Por consultar" : "S/ " + Number(valor).toFixed(2);
+          } else {
+            celda.textContent = valor == null ? "" : String(valor);
+          }
+          if (indice === 5) celda.classList.add("fecha");
+          fila.appendChild(celda);
+        });
+        const celdaAcciones = document.createElement("td");
+        const grupo = document.createElement("div");
+        grupo.className = "acciones-fila";
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "boton boton-secundario";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => editarAtencion(atencion));
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "boton boton-peligro";
+        eliminar.textContent = "Eliminar";
+        eliminar.addEventListener("click", () => eliminarAtencion(atencion));
+        grupo.append(editar, eliminar);
+        celdaAcciones.appendChild(grupo);
+        fila.appendChild(celdaAcciones);
+        filas.appendChild(fila);
+      }
+    }
+
+    async function cargarAtenciones() {
+      estado.hidden = false;
+      estado.textContent = "Cargando atenciones...";
+      const { data, error } = await clienteSupabase
+        .from("atencion")
+        .select("id,id_cliente,id_servicio,comentario,costo,fecha,cliente:clientes!atencion_id_cliente_fkey(nombre),servicio:servicios!atencion_id_servicio_fkey(nombre)")
+        .order("fecha", { ascending: false });
+      if (error) {
+        estado.textContent = "No se pudieron cargar las atenciones: " + error.message;
+        contenedorTabla.hidden = true;
+        return;
+      }
+      atenciones = data ?? [];
+      totalAtenciones.textContent = "Total de atenciones: " + atenciones.length;
+      if (atenciones.length === 0) {
+        filas.replaceChildren();
+        contenedorTabla.hidden = true;
+        estado.textContent = "No hay atenciones registradas.";
+        return;
+      }
+      dibujarAtenciones();
+      estado.hidden = true;
+      contenedorTabla.hidden = false;
+    }
+
+    function editarAtencion(atencion) {
+      atencionEditandoId = atencion.id;
+      formulario.elements.id_cliente.value = String(atencion.id_cliente ?? "");
+      formulario.elements.id_servicio.value = String(atencion.id_servicio ?? "");
+      formulario.elements.comentario.value = atencion.comentario ?? "";
+      inputCosto.value = atencion.costo == null ? "" : String(atencion.costo);
+      inputFecha.value = String(atencion.fecha ?? "").slice(0, 16);
+      tituloFormulario.textContent = "Editar atención #" + atencion.id;
+      botonGuardar.textContent = "Guardar cambios";
+      botonCancelar.hidden = false;
+      mensaje.hidden = true;
+      document.getElementById("cliente-atencion").focus();
+    }
+
+    function limpiarFormulario() {
+      formulario.reset();
+      atencionEditandoId = null;
+      tituloFormulario.textContent = "Nueva atención";
+      botonGuardar.textContent = "Guardar";
+      botonCancelar.hidden = true;
+      inputFecha.value = fechaLocalActual();
+    }
+
+    botonCancelar.addEventListener("click", () => {
+      limpiarFormulario();
+      mensaje.hidden = true;
+    });
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const valores = new FormData(formulario);
+      const idCliente = String(valores.get("id_cliente") ?? "");
+      const idServicio = String(valores.get("id_servicio") ?? "");
+      if (!idCliente || !idServicio) {
+        mostrarMensaje("Selecciona el cliente y el servicio de la atención.", true);
+        return;
+      }
+      const costoTexto = String(valores.get("costo") ?? "").trim();
+      const costo = costoTexto === "" ? null : Number(costoTexto);
+      if (costo !== null && (!Number.isFinite(costo) || costo < 0)) {
+        mostrarMensaje("Escribe un costo válido igual o mayor que cero.", true);
+        return;
+      }
+      const datos = {
+        id_cliente: Number(idCliente),
+        id_servicio: Number(idServicio),
+        comentario: String(valores.get("comentario") ?? "").trim() || null,
+        costo,
+        fecha: String(valores.get("fecha") ?? "")
+      };
+      if (!datos.fecha) {
+        mostrarMensaje("Indica la fecha y hora de la atención.", true);
+        return;
+      }
+
+      const idEditado = atencionEditandoId;
+      botonGuardar.disabled = true;
+      try {
+        const resultado = idEditado === null
+          ? await clienteSupabase.from("atencion").insert([datos]).select("id")
+          : await clienteSupabase.from("atencion").update(datos).eq("id", idEditado).select("id");
+        if (resultado.error) {
+          mostrarMensaje("No se pudo " + (idEditado === null ? "guardar" : "actualizar") + " la atención: " + resultado.error.message, true);
+          return;
+        }
+        if (!resultado.data?.length) {
+          mostrarMensaje("No se encontró la atención o no tienes permiso para modificarla.", true);
+          return;
+        }
+        limpiarFormulario();
+        mostrarMensaje(idEditado === null ? "Atención guardada correctamente." : "Atención actualizada correctamente.");
+        await cargarAtenciones();
+      } catch (error) {
+        mostrarMensaje("Ocurrió un error de conexión. Revisa tu internet e inténtalo de nuevo.", true);
+      } finally {
+        botonGuardar.disabled = false;
+      }
+    });
+
+    async function eliminarAtencion(atencion) {
+      const nombre = atencion.cliente?.nombre ?? "este cliente";
+      if (!confirm("¿Seguro que deseas eliminar la atención de " + nombre + "?")) return;
+      try {
+        const { data, error } = await clienteSupabase.from("atencion").delete().eq("id", atencion.id).select("id");
+        if (error) {
+          mostrarMensaje("No se pudo eliminar la atención: " + error.message, true);
+          return;
+        }
+        if (!data?.length) {
+          mostrarMensaje("No se eliminó la atención. Puede que ya no exista o no tengas permiso.", true);
+          return;
+        }
+        if (atencionEditandoId === atencion.id) limpiarFormulario();
+        mostrarMensaje("Atención eliminada correctamente.");
+        await cargarAtenciones();
+      } catch (error) {
+        mostrarMensaje("Ocurrió un error de conexión al eliminar. Inténtalo de nuevo.", true);
+      }
+    }
+
+    async function iniciar() {
+      inputFecha.value = fechaLocalActual();
+      try {
+        await cargarReferencias();
+        await cargarAtenciones();
+      } catch (error) {
+        estado.textContent = "No se pudieron cargar clientes y servicios para el formulario: " + error.message;
+        mostrarMensaje("Revisa los permisos de lectura de las tablas relacionadas.", true);
+      }
+    }
+
+    busqueda.addEventListener("input", dibujarAtenciones);
+    iniciar().catch(() => {
+      estado.textContent = "Ocurrió un error al conectar con Supabase.";
+    });
+  </script>
+</body>
+</html>

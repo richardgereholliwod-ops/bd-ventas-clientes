@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reporte de atenciones podológicas filtrado por fechas.">
+  <title>Reporte de Atenciones por Fechas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17324a; background: #f2f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.25rem 1rem 3rem; }
+    a { color: inherit; }
+    .contenedor { width: min(1120px, calc(100% - 1rem)); margin: 0 auto; }
+    .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+    .marca { color: #155476; font-weight: 850; text-decoration: none; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; }
+    .nav-links a { color: #226d83; font-weight: 700; text-decoration: none; }
+    .nav-links a:hover { text-decoration: underline; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; margin-bottom: 1.5rem; padding: clamp(1.25rem,3vw,2.4rem); border: 1px solid #d7e6e8; border-radius: 24px; background: linear-gradient(125deg,#e8f5f3,#f6fafb 65%,#e8f0fa); }
+    .eyebrow { color: #117c86; font-size: .8rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { margin: .65rem 0 .6rem; color: #143b58; font-size: clamp(2rem,4.7vw,3rem); letter-spacing: -.045em; line-height: 1.08; }
+    .hero p { max-width: 620px; margin: 0; color: #5a7587; line-height: 1.75; }
+    .hero img { display:block; width:100%; height:260px; object-fit:cover; border-radius:18px; }
+    .hero .credito { margin-top: .45rem; color: #728997; font-size: .78rem; text-align: right; }
+    .filtros { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; align-items: end; gap: .85rem; margin-bottom: 1.1rem; padding: 1.1rem; border: 1px solid #d6e4e9; border-radius: 18px; background: white; box-shadow: 0 12px 32px #173f5810; }
+    .filtros [hidden] { display:none !important; }
+    .campo label { display:block; margin-bottom:.35rem; color:#365f72; font-size:.9rem; font-weight:750; }
+    .campo input, .campo select { width:100%; min-height:45px; padding:.65rem .75rem; border:1px solid #bdd1db; border-radius:10px; background:#fff; color:#17324a; font:inherit; }
+    .campo input:focus, .campo select:focus { border-color:#25849a; outline:3px solid #25849a2b; }
+    .boton { min-height:45px; padding:.65rem 1rem; border:1px solid #117c86; border-radius:10px; background:#117c86; color:white; font:inherit; font-weight:800; cursor:pointer; }
+    .boton:hover { background:#0b626e; }
+    .boton-secundario { border-color:#b6ccd7; background:white; color:#205b74; }
+    .boton-secundario:hover { background:#edf5f7; }
+    .panel { overflow:hidden; border:1px solid #d6e4e9; border-radius:18px; background:white; box-shadow:0 16px 42px #173f5814; }
+    .resumen { padding:1.15rem 1.25rem; border-bottom:1px solid #deeaee; }
+    .resumen h2 { margin:0 0 .3rem; color:#17516e; font-size:1.2rem; }
+    .resumen p { margin:.2rem 0 0; color:#637d8d; font-size:.92rem; }
+    #fecha-generacion { color:#235d73; font-weight:700; }
+    #estado { margin:0; padding:1rem 1.25rem; color:#4e6c7e; }
+    .tabla-wrap { overflow-x:auto; }
+    table { width:100%; min-width:780px; border-collapse:collapse; text-align:left; }
+    th,td { padding:.82rem .9rem; border-bottom:1px solid #e5edf0; vertical-align:top; }
+    th { background:#153f5b; color:white; font-size:.87rem; }
+    tbody tr:nth-child(even) { background:#f4f9fa; }
+    tbody tr:hover { background:#e9f5f5; }
+    tbody tr:last-child td { border-bottom:0; }
+    td.comentario { max-width:330px; white-space:pre-wrap; }
+    td.costo { color:#255b70; font-weight:750; white-space:nowrap; }
+    td.fecha { white-space:nowrap; }
+    .pie-reporte { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin:1rem 0 0; }
+    .total { margin:0; color:#205b74; font-size:1rem; font-weight:850; }
+    .acciones { display:flex; justify-content:flex-end; gap:.7rem; margin-top:1rem; }
+    .solo-lector { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:850px) { .hero { grid-template-columns:1fr; } .filtros { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:600px) {
+      body { padding:1rem .6rem 2rem; }
+      .barra { align-items:flex-start; flex-direction:column; }
+      .hero img { height:205px; }
+      .filtros { grid-template-columns:1fr; }
+      .acciones { justify-content:stretch; }
+      .acciones .boton { width:100%; }
+    }
+    @media print {
+      @page { margin: 14mm; }
+      body { padding:0; background:white; color:#111; }
+      .contenedor { width:100%; }
+      .barra, .hero, .filtros, .acciones { display:none !important; }
+      .panel { overflow:visible; border:0; border-radius:0; box-shadow:none; }
+      .resumen { padding:0 0 10px; border-bottom:1px solid #888; }
+      #estado { display:none !important; }
+      .tabla-wrap { overflow:visible; }
+      table { width:100%; min-width:0; font-size:9pt; }
+      th,td { padding:6px; }
+      th { background:#153f5b !important; color:white !important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .pie-reporte { margin-top:10px; }
+      .total { font-size:11pt; }
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="barra">
+      <a class="marca" href="index.html">Podología Elena Toledo</a>
+      <nav class="nav-links" aria-label="Navegación de reportes">
+        <a href="Atencion.html">Atenciones</a>
+        <a href="reporte_servicios_por_fechas.html">Reporte por servicio</a>
+        <a href="index.html">Inicio</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Podología · El Agustino</span>
+        <h1>Reporte de Atenciones por Fechas</h1>
+        <p>Consulta las atenciones registradas dentro del rango elegido, con el cliente, servicio, comentario, costo y fecha.</p>
+      </div>
+      <div>
+        <img src="https://images.pexels.com/photos/5619447/pexels-photo-5619447.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1100" alt="Atención podológica en un consultorio" width="1100" height="730">
+        <p class="credito">Imagen: <a href="https://www.pexels.com/photo/woman-on-a-procedure-in-a-clinic-5619447/" target="_blank" rel="noopener noreferrer">Pexels</a></p>
+      </div>
+    </section>
+
+    <form class="filtros" id="formulario-filtros">
+      <div class="campo">
+        <label for="fecha-desde">Desde</label>
+        <input id="fecha-desde" name="desde" type="date" required>
+      </div>
+      <div class="campo">
+        <label for="fecha-hasta">Hasta</label>
+        <input id="fecha-hasta" name="hasta" type="date" required>
+      </div>
+      <div class="campo" id="filtro-servicio" hidden>
+        <label for="servicio-seleccionado">Servicio</label>
+        <select id="servicio-seleccionado">
+          <option value="">Selecciona un servicio</option>
+        </select>
+      </div>
+      <button class="boton" type="submit">Generar reporte</button>
+    </form>
+
+    <section class="panel" aria-live="polite">
+      <div class="resumen">
+        <h2>Reporte de Atenciones por Fechas</h2>
+        <p id="rango-reporte">Rango: pendiente</p>
+        <p id="fecha-generacion">Fecha y hora del reporte: pendiente</p>
+      </div>
+      <p id="estado" role="status">Selecciona un rango de fechas para consultar.</p>
+      <div class="tabla-wrap" id="tabla-wrap" hidden>
+        <table>
+          <thead>
+            <tr><th>Cliente</th><th>Servicio</th><th>Comentario</th><th>Costo</th><th>Fecha de atención</th></tr>
+          </thead>
+          <tbody id="filas-reporte"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="pie-reporte">
+      <p class="total" id="total-registros">Total de registros encontrados: 0</p>
+    </div>
+    <div class="acciones">
+      <button class="boton boton-secundario" id="exportar-pdf" type="button">Exportar a PDF</button>
+    </div>
+  </main>
+
+  <script>
+    const URL_SUPABASE = "https://ermhjrescuymghpafrgv.supabase.co";
+    const LLAVE_PUBLICABLE = "sb_publishable_6uDOnQL527JaKR1etVtPDA_iLKFbq98";
+    const clienteSupabase = window.supabase.createClient(URL_SUPABASE, LLAVE_PUBLICABLE);
+    const ES_REPORTE_SERVICIOS = false;
+    const formularioFiltros = document.getElementById("formulario-filtros");
+    const desdeInput = document.getElementById("fecha-desde");
+    const hastaInput = document.getElementById("fecha-hasta");
+    const servicioSelect = document.getElementById("servicio-seleccionado");
+    const filtroServicio = document.getElementById("filtro-servicio");
+    const estado = document.getElementById("estado");
+    const tablaWrap = document.getElementById("tabla-wrap");
+    const filas = document.getElementById("filas-reporte");
+    const totalRegistros = document.getElementById("total-registros");
+    const rangoReporte = document.getElementById("rango-reporte");
+    const fechaGeneracion = document.getElementById("fecha-generacion");
+
+    function fechaLocalComoTexto(fecha) {
+      const anio = fecha.getFullYear();
+      const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+      const dia = String(fecha.getDate()).padStart(2, "0");
+      return anio + "-" + mes + "-" + dia;
+    }
+
+    function aumentarUnDia(fechaTexto) {
+      const fecha = new Date(fechaTexto + "T00:00:00");
+      fecha.setDate(fecha.getDate() + 1);
+      return fechaLocalComoTexto(fecha);
+    }
+
+    function textoFecha(fechaTexto) {
+      if (!fechaTexto) return "";
+      const fecha = new Date(fechaTexto + "T00:00:00");
+      return fecha.toLocaleDateString("es-PE", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function textoFechaHora(valor) {
+      if (!valor) return "";
+      const fecha = new Date(valor);
+      return Number.isNaN(fecha.getTime()) ? String(valor) : fecha.toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function mostrarError(texto) {
+      estado.textContent = texto;
+      estado.hidden = false;
+      tablaWrap.hidden = true;
+    }
+
+    async function cargarServicios() {
+      filtroServicio.hidden = !ES_REPORTE_SERVICIOS;
+      if (!ES_REPORTE_SERVICIOS) return;
+      const { data, error } = await clienteSupabase.from("servicios").select("id,nombre").order("nombre", { ascending: true });
+      if (error) throw error;
+      servicioSelect.replaceChildren();
+      const inicial = document.createElement("option");
+      inicial.value = "";
+      inicial.textContent = "Selecciona un servicio";
+      servicioSelect.appendChild(inicial);
+      for (const servicio of data ?? []) {
+        const opcion = document.createElement("option");
+        opcion.value = String(servicio.id);
+        opcion.textContent = servicio.nombre ?? "";
+        servicioSelect.appendChild(opcion);
+      }
+    }
+
+    function agregarCelda(fila, valor, clase) {
+      const celda = document.createElement("td");
+      if (clase) celda.className = clase;
+      celda.textContent = valor == null ? "" : String(valor);
+      fila.appendChild(celda);
+    }
+
+    function dibujarResultados(registros) {
+      filas.replaceChildren();
+      for (const registro of registros) {
+        const fila = document.createElement("tr");
+        agregarCelda(fila, registro.cliente?.nombre ?? "Cliente #" + registro.id_cliente);
+        agregarCelda(fila, registro.servicio?.nombre ?? "—");
+        agregarCelda(fila, registro.comentario || "—", "comentario");
+        agregarCelda(fila, registro.costo == null ? "Por consultar" : "S/ " + Number(registro.costo).toFixed(2), "costo");
+        agregarCelda(fila, textoFechaHora(registro.fecha), "fecha");
+        filas.appendChild(fila);
+      }
+    }
+
+    async function generarReporte(evento) {
+      if (evento) evento.preventDefault();
+      const desde = desdeInput.value;
+      const hasta = hastaInput.value;
+      if (!desde || !hasta) {
+        mostrarError("Selecciona las fechas de inicio y fin.");
+        return;
+      }
+      if (hasta < desde) {
+        mostrarError("La fecha «Hasta» debe ser igual o posterior a «Desde».");
+        return;
+      }
+      if (ES_REPORTE_SERVICIOS && !servicioSelect.value) {
+        mostrarError("Selecciona el servicio que deseas consultar.");
+        return;
+      }
+
+      estado.hidden = false;
+      estado.textContent = "Consultando atenciones...";
+      tablaWrap.hidden = true;
+      filas.replaceChildren();
+      try {
+        let consulta = clienteSupabase
+          .from("atencion")
+          .select("id,id_cliente,id_servicio,comentario,costo,fecha,cliente:clientes!atencion_id_cliente_fkey(nombre),servicio:servicios!atencion_id_servicio_fkey(nombre)")
+          .gte("fecha", desde + "T00:00:00")
+          .lt("fecha", aumentarUnDia(hasta) + "T00:00:00")
+          .order("fecha", { ascending: true });
+        if (ES_REPORTE_SERVICIOS) consulta = consulta.eq("id_servicio", Number(servicioSelect.value));
+
+        const { data, error } = await consulta;
+        if (error) throw error;
+        const registros = data ?? [];
+        dibujarResultados(registros);
+        totalRegistros.textContent = "Total de registros encontrados: " + registros.length;
+        rangoReporte.textContent = "Rango: " + textoFecha(desde) + " – " + textoFecha(hasta);
+        if (ES_REPORTE_SERVICIOS) {
+          const nombreServicio = servicioSelect.options[servicioSelect.selectedIndex]?.textContent ?? "";
+          rangoReporte.textContent += " · Servicio: " + nombreServicio;
+        }
+        fechaGeneracion.textContent = "Fecha y hora del reporte: " + new Date().toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" });
+        estado.textContent = registros.length ? "" : "No se encontraron atenciones para los filtros seleccionados.";
+        estado.hidden = registros.length > 0;
+        tablaWrap.hidden = false;
+      } catch (error) {
+        mostrarError("No se pudo generar el reporte: " + (error.message || "comprueba la conexión e inténtalo de nuevo."));
+      }
+    }
+
+    function establecerRangoInicial() {
+      const hoy = new Date();
+      const primerDia = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+      desdeInput.value = fechaLocalComoTexto(primerDia);
+      hastaInput.value = fechaLocalComoTexto(hoy);
+    }
+
+    formularioFiltros.addEventListener("submit", generarReporte);
+    document.getElementById("exportar-pdf").addEventListener("click", () => window.print());
+
+    async function iniciar() {
+      establecerRangoInicial();
+      try {
+        await cargarServicios();
+        if (ES_REPORTE_SERVICIOS && !servicioSelect.options.length > 1) {
+          mostrarError("No hay servicios registrados para consultar.");
+          return;
+        }
+        await generarReporte();
+      } catch (error) {
+        mostrarError("No se pudieron cargar los servicios: " + (error.message || "comprueba la conexión."));
+      }
+    }
+    iniciar();
+  </script>
+</body>
+</html>

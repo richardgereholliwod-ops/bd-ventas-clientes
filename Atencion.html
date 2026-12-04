@@ -17,6 +17,23 @@
     .nav-links { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
     .nav-links a { color: #226d83; font-weight: 700; text-decoration: none; }
     .nav-links a:hover { text-decoration: underline; }
+    .nav-links a[href="reporte_atención_por_fechas.html"],
+    .nav-links a[href="reporte_servicios_por_fechas.html"] {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: .68rem 1rem; border: 1px solid #1459a6;
+      border-radius: 11px; background: #1769c2; color: #fff;
+      font-weight: 850; text-decoration: none; box-shadow: 0 5px 14px #1459a626;
+      transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .nav-links a[href="reporte_atención_por_fechas.html"]:hover,
+    .nav-links a[href="reporte_servicios_por_fechas.html"]:hover {
+      background: #1055a3; text-decoration: none; transform: translateY(-1px);
+      box-shadow: 0 8px 18px #1459a638;
+    }
+    .nav-links a[href="reporte_atención_por_fechas.html"]:focus-visible,
+    .nav-links a[href="reporte_servicios_por_fechas.html"]:focus-visible {
+      outline: 3px solid #75baff; outline-offset: 3px;
+    }
     .hero { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 2rem; margin-bottom: 1.7rem; padding: clamp(1.25rem,3vw,2.5rem); border: 1px solid #d7e6e8; border-radius: 24px; background: linear-gradient(125deg,#e8f5f3,#f6fafb 65%,#e8f0fa); }
     .etiqueta { color: #117c86; font-size: .8rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
     h1 { margin: .7rem 0 .7rem; color: #143b58; font-size: clamp(2rem,4.8vw,3.2rem); letter-spacing: -.04em; }

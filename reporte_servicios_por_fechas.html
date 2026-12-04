@@ -42,8 +42,16 @@
     table { width:100%; min-width:780px; border-collapse:collapse; text-align:left; }
     th,td { padding:.82rem .9rem; border-bottom:1px solid #e5edf0; vertical-align:top; }
     th { background:#153f5b; color:white; font-size:.87rem; }
-    tbody tr:nth-child(even) { background:#f4f9fa; }
-    tbody tr:hover { background:#e9f5f5; }
+
+    tbody tr:nth-child(odd) { background: #fff; }
+    tbody tr:nth-child(even) { background: #eaf6ff; }
+    tbody td { color: #17324a; }
+    tbody tr:hover { background: #d9efff; }
+    tbody td.costo { color: #255b70; }
+    @media print {
+      tbody tr:nth-child(odd) { background: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      tbody tr:nth-child(even) { background: #eaf6ff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
     tbody tr:last-child td { border-bottom:0; }
     td.comentario { max-width:330px; white-space:pre-wrap; }
     td.costo { color:#255b70; font-weight:750; white-space:nowrap; }
